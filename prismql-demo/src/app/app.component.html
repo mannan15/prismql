@@ -1,0 +1,27 @@
+<div class="mx-auto max-w-5xl space-y-6 p-6 font-sans text-slate-900">
+      <header class="flex items-center justify-between">
+        <div><h1 class="text-2xl font-extrabold text-slate-900">PrismQL Demo App</h1><p class="text-sm text-slate-600">Try typing <code>AND "Created Date" = </code> or <code>BETWEEN </code> to test the customizable calendar &amp; TODAY ± N picker.</p></div>
+        <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Today: {{ todayIso }}</span>
+      </header>
+      <prismql-editor [presets]="initialPresets" (editorReady)="onEditorReady($event)" (queryChange)="onQueryChange($event)" (querySubmit)="onQuerySubmit($event)"></prismql-editor>
+      <section class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/50 px-4 py-3 text-xs">
+        <div class="font-semibold text-indigo-900">Date Picker (<span class="font-mono">configureDatePicker</span>): <span class="font-normal text-indigo-700">{{ datePickerModeLabel() }}</span></div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" (click)="setDatePickerMode('default')" [class]="datePickerMode() === 'default' ? 'rounded-lg bg-indigo-600 px-2.5 py-1 font-semibold text-white' : 'rounded-lg border border-indigo-200 bg-white px-2.5 py-1 font-semibold text-indigo-700'">Default (Calendar + TODAY ± N)</button>
+          <button type="button" (click)="setDatePickerMode('custom')" [class]="datePickerMode() === 'custom' ? 'rounded-lg bg-indigo-600 px-2.5 py-1 font-semibold text-white' : 'rounded-lg border border-indigo-200 bg-white px-2.5 py-1 font-semibold text-indigo-700'">Custom Presets (14d / 90d / 1y)</button>
+          <button type="button" (click)="setDatePickerMode('calendar-only')" [class]="datePickerMode() === 'calendar-only' ? 'rounded-lg bg-indigo-600 px-2.5 py-1 font-semibold text-white' : 'rounded-lg border border-indigo-200 bg-white px-2.5 py-1 font-semibold text-indigo-700'">Calendar Only</button>
+        </div>
+      </section>
+      <section class="grid gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><div class="mb-1 text-xs font-semibold uppercase text-slate-500">Raw Query</div><pre class="overflow-x-auto rounded bg-slate-100 p-2.5 font-mono text-xs">{{ rawQuery() || '(empty)' }}</pre></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><div class="mb-1 text-xs font-semibold uppercase text-slate-500">Mapped Query</div><pre class="overflow-x-auto rounded bg-slate-900 p-2.5 font-mono text-xs text-emerald-300">{{ mappedQuery() || '(empty)' }}</pre></div>
+      </section>
+      <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-100 px-4 py-3 text-xs font-semibold uppercase text-slate-600">Loaded Field Metadata ({{ loadedFields().length }} fields)</div>
+        <table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-500"><tr><th class="px-4 py-2">Display Name</th><th class="px-4 py-2">Entity.Column</th><th class="px-4 py-2">Type</th><th class="px-4 py-2">Rules</th></tr></thead><tbody class="divide-y divide-slate-100">@for (f of loadedFields(); track f.columnId) { <tr><td class="px-4 py-2 font-medium">{{ f.displayName }} @if (f.mandatory) { <span class="rounded bg-red-100 px-1.5 py-0.5 text-[10px] text-red-700">MANDATORY</span> }</td><td class="px-4 py-2 font-mono text-indigo-700">{{ f.entityName }}.{{ f.columnId }}</td><td class="px-4 py-2 font-mono">{{ f.type }}</td><td class="px-4 py-2 text-slate-600">{{ f.regex || (f.type === 'date' ? 'Calendar + TODAY ± N' : 'Free text / list') }}</td></tr> }</tbody></table>
+      </section>
+      <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3"><h2 class="text-sm font-semibold">Live Filtered Results ({{ filteredTickets().length }} / {{ allTickets.length }})</h2><span class="text-xs text-slate-500">{{ lastStatus() }}</span></div>
+        <table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-500"><tr><th class="px-4 py-2">Project</th><th class="px-4 py-2">Ticket Code</th><th class="px-4 py-2">Tag</th><th class="px-4 py-2">Summary</th><th class="px-4 py-2">Status</th><th class="px-4 py-2 text-right">Amount</th><th class="px-4 py-2">Created Date</th></tr></thead><tbody class="divide-y divide-slate-100">@for (r of filteredTickets(); track r.ticket_code) { <tr><td class="px-4 py-2 font-mono font-semibold text-blue-700">{{ r.tenant_id }}</td><td class="px-4 py-2 font-mono">{{ r.ticket_code }}</td><td class="px-4 py-2 font-mono">{{ r.tag }}</td><td class="px-4 py-2">{{ r.summary }}</td><td class="px-4 py-2">{{ r.status }}</td><td class="px-4 py-2 text-right font-mono">${{ r.amount }}</td><td class="px-4 py-2 font-mono">{{ r.created_date }}</td></tr> }</tbody></table>
+      </section>
+    </div>
